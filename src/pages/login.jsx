@@ -18,11 +18,20 @@ const Login = () => {
       // Enviamos el JSON con email y password
       const response = await axios.post('http://localhost:3000/api/usuarios/login', formData);
       
-        // Cuando el login es exitoso en tu Login.jsx:
-      if (response.data) {
-        // Guardamos todo el objeto del usuario que retorna el backend (el cual debe incluir su id numérico)
+      // Cuando el login es exitoso:
+      if (response.data && response.data.usuario) {
+        // Guardamos todo el objeto del usuario que retorna el backend en el localStorage
         localStorage.setItem('usuario', JSON.stringify(response.data.usuario));
-        navigate('/tienda');
+        
+        // 🔥 MODIFICADO AQUÍ: Extraemos el rol desde los datos devueltos
+        const rolUsuario = response.data.usuario.rol;
+
+        // 🔥 MODIFICADO AQUÍ: Redirección inteligente según el rol
+        if (rolUsuario === 'tendero') {
+          navigate('/tendero'); // Va al panel del tendero si su rol es 'tendero'
+        } else {
+          navigate('/tienda');  // El residente va de forma habitual a la tienda
+        }
       }
     } catch (err) {
       setError(err.response?.data?.mensaje || 'Error al iniciar sesión');
