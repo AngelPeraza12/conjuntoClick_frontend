@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // 🔥 Importación obligatoria para navegar
 import axios from 'axios';
+import Swal from 'sweetalert2';
 
 const Tienda = () => {
   const [productos, setProductos] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [carrito, setCarrito] = useState([]);
+  const navigate = useNavigate(); // 🔥 Inicialización del hook
 
   // 1. Cargar productos desde tu backend
   const cargarProductos = async () => {
@@ -22,7 +25,6 @@ const Tienda = () => {
 
   // 2. Lógica para añadir productos al carrito usando 'id_producto'
   const agregarAlCarrito = (producto) => {
-    // 🔥 CORREGIDO: Usamos id_producto
     const existe = carrito.find((item) => item.id_producto === producto.id_producto);
     
     if (existe) {
@@ -65,7 +67,7 @@ const Tienda = () => {
     setCarrito(carrito.filter(item => item.id_producto !== id_producto));
   };
 
-  // 🔥 CORREGIDO: Procesar Pedido, Detalle de Pedidos y Descontar Stock
+  // 5. Procesar Pedido, Detalle de Pedidos y Descontar Stock
   const procesarCompra = async () => {
     const datosSesion = JSON.parse(localStorage.getItem('usuario'));
 
@@ -74,7 +76,6 @@ const Tienda = () => {
       return;
     }
 
-    // Extraemos el identificador numérico del usuario logueado
     const idUsuarioValido = datosSesion.id_usuario || datosSesion.id;
 
     if (!idUsuarioValido) {
@@ -82,7 +83,6 @@ const Tienda = () => {
       return;
     }
 
-    // 🔥 CORREGIDO: Enviamos 'id_usuario' para calzar con la columna física de MySQL
     const datosPedido = {
       id_usuario: parseInt(idUsuarioValido, 10),
       total: totalCarrito,
@@ -90,16 +90,12 @@ const Tienda = () => {
     };
 
     try {
-      // Paso 1: Guardamos la cabecera del pedido (Aquí daba el error 500)
       const responsePedido = await axios.post('http://localhost:3000/api/pedidos', datosPedido);
 
       if (responsePedido.status === 201 || responsePedido.status === 200) {
         const idPedidoGenerado = responsePedido.data.id; 
         
-        // Paso 2: Guardamos el desglose de productos e impactamos inventario
         const promesasCompra = carrito.map((item) => {
-          
-          // A. Registro ordenado en detalle_pedidos
           const guardarDetalle = axios.post('http://localhost:3000/api/detalles', {
             id_pedido: idPedidoGenerado,
             id_producto: item.id_producto,
@@ -107,7 +103,6 @@ const Tienda = () => {
             precio_unitario: item.precio
           });
 
-          // B. Descuento de stock en la tabla de productos
           const descontarInventario = axios.post('http://localhost:3000/api/productos/descontar-stock', {
             id: item.id_producto,
             cantidadComprada: item.cantidad
@@ -119,30 +114,103 @@ const Tienda = () => {
         await Promise.all(promesasCompra);
 
         alert(`🎉 ¡Compra finalizada con éxito! Pedido N° #${idPedidoGenerado}`);
-        
         setCarrito([]);
         cargarProductos(); 
       }
     } catch (error) {
       console.error("Error al procesar la compra:", error);
-      // Imprimimos el mensaje real enviado por MySQL para diagnosticar fallas de sintaxis
       alert(error.response?.data?.error || error.response?.data?.mensaje || "Hubo un error interno al guardar el pedido.");
     }
   };
 
-  // 5. Filtrar productos según la barra de búsqueda
+  // Filtrar productos según la barra de búsqueda
   const productosFiltrados = productos.filter((prod) =>
     prod.nombre.toLowerCase().includes(busqueda.toLowerCase())
   );
 
-  // 6. Calcular el total a pagar
+  // Calcular el total a pagar
   const totalCarrito = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
 
+  // Cerrar sesión interactivo
+  const manejarCerrarSesion = () => {
+    Swal.fire({
+      title: '¿Estás seguro de cerrar sesión?',
+      text: "Tendrás que autenticarte de nuevo para realizar pedidos.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#cf6679', 
+      cancelButtonColor: '#333',
+      confirmButtonText: 'Sí, salir',
+      cancelButtonText: 'Cancelar',
+      background: '#1e1e1e', 
+      color: '#fff' 
+    }).then((result) => {
+      if (result.isConfirmed) {
+        localStorage.clear();
+        navigate('/');
+      }
+    });
+  };
+
   return (
-    <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif', backgroundColor: '#121212', color: '#fff', minHeight: '100vh' }}>
-      <h1>Catálogo de la Tienda ConjuntoClick 🛒</h1>
+    <div style={{ 
+      padding: '20px', 
+      fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', 
+      backgroundColor: '#121212', 
+      color: '#fff', 
+      minHeight: '100vh' 
+    }}>
       
-      <div style={{ marginBottom: '20px' }}>
+      {/* 🔥 BARRA DE NAVEGACIÓN SUPERIOR INTEGRADA */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        maxWidth: '1200px', 
+        margin: '0 auto 30px auto',
+        padding: '15px 20px',
+        backgroundColor: '#1e1e1e',
+        borderRadius: '8px',
+        boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
+      }}>
+        <button 
+          onClick={() => navigate('/perfil')} 
+          style={{
+            padding: '10px 18px',
+            backgroundColor: '#2a2a2a',
+            color: '#ffffff',
+            border: '1px solid #444',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontWeight: '600'
+          }}
+        >
+          ⚙️ Mi Perfil
+        </button>
+
+        <h1 style={{ fontSize: '24px', margin: 0, fontWeight: 'bold', color: '#fff' }}>
+          Catálogo de la Tienda ConjuntoClick 🛒
+        </h1>
+
+        {/* 🔥 CORREGIDO: Ahora sí llama a la alerta de SweetAlert2 */}
+        <button 
+          onClick={manejarCerrarSesion} 
+          style={{
+            padding: '10px 18px',
+            backgroundColor: '#cf6679',
+            color: '#121212',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontWeight: 'bold'
+          }}
+        >
+          Cerrar Sesión
+        </button>
+      </div>
+
+      {/* BARRA DE BÚSQUEDA */}
+      <div style={{ maxWidth: '1200px', margin: '0 auto 20px auto' }}>
         <input
           type="text"
           placeholder="🔍 Buscar producto por nombre..."
@@ -152,7 +220,8 @@ const Tienda = () => {
         />
       </div>
 
-      <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
+      {/* CONTENEDOR PRINCIPAL */}
+      <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap', maxWidth: '1200px', margin: '0 auto' }}>
         
         {/* GRILLA DE PRODUCTOS */}
         <div style={{ flex: '3', display: 'flex', gap: '20px', flexWrap: 'wrap', minWidth: '300px' }}>
