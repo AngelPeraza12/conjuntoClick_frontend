@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Login from './pages/Login';
@@ -7,19 +7,45 @@ import Registro from './pages/Registro';
 import PedidosTendero from './pages/pedidosTendero';
 import Perfil from './pages/perfil';
 import BandejaEntrada from './pages/bandejaEntrada';
-import './App.css'; // Aseguramos que cargue los estilos
+import './App.css'; 
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function App() {
   const [nuevasNotis, setNuevasNotis] = useState(0);
-  const idUsuarioLogueado = localStorage.getItem('id_usuario') || 1;
+  const [usuario, setUsuario] = useState(null);
 
-  // Consultar periódicamente si hay notificaciones sin leer para actualizar el globo del menú
   useEffect(() => {
+    const verificarSesion = () => {
+      const datosSesion = localStorage.getItem('usuario');
+      if (datosSesion) {
+        setUsuario(JSON.parse(datosSesion));
+      } else {
+        setUsuario(null);
+      }
+    };
+
+    verificarSesion();
+    window.addEventListener('storage', verificarSesion);
+    const checkInterval = setInterval(verificarSesion, 1000);
+
+    return () => {
+      window.removeEventListener('storage', verificarSesion);
+      clearInterval(checkInterval);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!usuario) {
+      setNuevasNotis(0);
+      return;
+    }
+
+    const idUsuarioValido = usuario.id_usuario || usuario.id;
+
     const consultarContador = async () => {
       try {
-        const res = await axios.get(`${API_URL}/api/notificaciones/usuario/${idUsuarioLogueado}`);
+        const res = await axios.get(`${API_URL}/api/notificaciones/usuario/${idUsuarioValido}`);
         const sinLeer = res.data.filter(n => !n.leido).length;
         setNuevasNotis(sinLeer);
       } catch (error) {
@@ -28,37 +54,18 @@ function App() {
     };
 
     consultarContador();
-    const intervalo = setInterval(consultarContador, 10000); // Se actualiza cada 10 segundos automáticamente
+    const intervalo = setInterval(consultarContador, 10000); 
     return () => clearInterval(intervalo);
-  }, [idUsuarioLogueado]);
+  }, [usuario]);
 
   return (
     <Router>
-      {/* 🧭 BARRA DE NAVEGACIÓN GLOBAL DE CONJUNTOCLICK */}
-      <nav className="navbar-conjunto">
-        <div className="navbar-brand">
-          <Link to="/tienda">🏢 Conjunto<span>Click</span></Link>
-        </div>
-        <div className="navbar-links">
-          <Link to="/tienda" className="nav-item">🛒 Tienda</Link>
-          <Link to="/perfil" className="nav-item">👤 Mi Perfil</Link>
-          
-          {/* Botón dinámico de la bandeja con su respectiva alerta visual */}
-          <Link to="/bandeja" className="nav-item nav-badge-container">
-            🔔 Bandeja
-            {nuevasNotis > 0 && (
-              <span className="badge-contador animate-pulse-badge">{nuevasNotis}</span>
-            )}
-          </Link>
-        </div>
-      </nav>
-
-      {/* 📦 CONTENEDOR PRINCIPAL DE LAS VISTAS */}
-      <div className="main-content-wrapper">
+      <div className="app-viewport-container">
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
-          <Route path="/tienda" element={<Tienda />} />
+          {/* Le pasamos el contador de notificaciones a la tienda como una propiedad (prop) */}
+          <Route path="/tienda" element={<Tienda nuevasNotis={nuevasNotis} />} />
           <Route path="/tendero" element={<PedidosTendero />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/bandeja" element={<BandejaEntrada />} />

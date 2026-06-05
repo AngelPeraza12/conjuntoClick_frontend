@@ -116,8 +116,7 @@ export default function PedidosTendero() {
                     disabled={pedido.estado === 'Despachado' || pedido.estado === 'Cancelado'}
                     className="bg-[#2a2a2a] text-white text-xs border border-[#444] rounded px-3 py-1.5 focus:outline-none focus:border-indigo-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="Pendiente">⏳ Pendiente</option>
-                    <option value="Atendido">👨‍🍳 Atendido</option>
+                    <option value="Pendiente">⏳ Pendiente</option>                    
                     <option value="Despachado">📦 Despachado</option>
                     <option value="Cancelado">❌ Cancelado</option>
                   </select>
