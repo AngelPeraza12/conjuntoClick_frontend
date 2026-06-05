@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import '../App';
 
 const Login = () => {
-  // Cambiado a email y password para hacer match con tu nueva estructura
+  // Estado para capturar email y password
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -14,48 +15,79 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(''); // Limpiamos errores previos al intentar ingresar
+    
     try {
-      // Enviamos el JSON con email y password
+      // Enviamos el JSON al backend
       const response = await axios.post('http://localhost:3000/api/usuarios/login', formData);
       
-        // Cuando el login es exitoso en tu Login.jsx:
-      if (response.data) {
-        // Guardamos todo el objeto del usuario que retorna el backend (el cual debe incluir su id numérico)
+      // Cuando el login es exitoso:
+      if (response.data && response.data.usuario) {
+        // Guardamos todo el objeto del usuario en el localStorage
         localStorage.setItem('usuario', JSON.stringify(response.data.usuario));
-        navigate('/tienda');
+        
+        // Extraemos el rol desde los datos devueltos por el backend
+        const rolUsuario = response.data.usuario.rol;
+
+        // Redirección inteligente según el rol asignado
+        if (rolUsuario === 'tendero') {
+          navigate('/tendero'); // Va al panel del tendero si su rol es 'tendero'
+        } else {
+          navigate('/tienda');  // El residente va de forma habitual a la tienda
+        }
       }
     } catch (err) {
-      setError(err.response?.data?.mensaje || 'Error al iniciar sesión');
+      // Si el backend responde con un error específico lo muestra, de lo contrario un mensaje genérico
+      setError(err.response?.data?.mensaje || 'Error al iniciar sesión. Verifica tus datos.');
     }
   };
 
   return (
-    <div style={{ padding: '50px', textAlign: 'center' }}>
-      <h2>Bienvenido a ConjuntoClick 🚀</h2>
-      <form onSubmit={handleSubmit} style={{ display: 'inline-block', textAlign: 'left' }}>
-        <div>
-          <label>Correo Electrónico (Email):</label><br />
-          <input type="email" name="email" value={formData.email} onChange={handleChange} required />
-        </div>
-        <br />
-        <div>
-          <label>Contraseña (Password):</label><br />
-          <input type="password" name="password" value={formData.password} onChange={handleChange} required />
-        </div>
-        <br />
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="login-wrapper">
+      <div className="login-card">
+        <h2>Bienvenido a <span>ConjuntoClick</span> 🚀</h2>
         
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '10px' }}>
-          <button type="submit" style={{ cursor: 'pointer' }}>Ingresar</button>
+        <form onSubmit={handleSubmit} className="login-form">
+          <div className="form-group">
+            <label>Correo Electrónico (Email):</label>
+            <input 
+              type="email" 
+              name="email" 
+              value={formData.email} 
+              onChange={handleChange} 
+              className="form-input"
+              placeholder="ejemplo@correo.com"
+              required 
+            />
+          </div>
           
-          <p style={{ fontSize: '14px', margin: '0', textAlign: 'center' }}>
-            ¿No tienes cuenta?{' '}
-            <span onClick={() => navigate('/registro')} style={{ color: '#646cff', cursor: 'pointer', textDecoration: 'underline' }}>
-              Regístrate aquí
-            </span>
-          </p>
-        </div>
-      </form>
+          <div className="form-group">
+            <label>Contraseña (Password):</label>
+            <input 
+              type="password" 
+              name="password" 
+              value={formData.password} 
+              onChange={handleChange} 
+              className="form-input"
+              placeholder="••••••••"
+              required 
+            />
+          </div>
+          
+          {error && <p className="error-message">⚠️ {error}</p>}
+          
+          <div className="form-actions">
+            <button type="submit" className="btn-ingresar">Ingresar</button>
+            
+            <p className="register-text">
+              ¿No tienes cuenta?{' '}
+              <span onClick={() => navigate('/registro')} className="register-link">
+                Regístrate aquí
+              </span>
+            </p>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

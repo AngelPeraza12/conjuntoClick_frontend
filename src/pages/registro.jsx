@@ -9,7 +9,8 @@ const Registro = () => {
     email: '',
     password: '',
     torre: '',
-    apartamento: ''
+    apartamento: '',
+    rol: 'Residente',
   });
   const [mensaje, setMensaje] = useState({ texto: '', color: '' });
   const navigate = useNavigate();
@@ -38,53 +39,120 @@ const Registro = () => {
   };
 
   return (
-    <div style={{ padding: '30px', textAlign: 'center' }}>
-      <h2>Crea tu cuenta en ConjuntoClick 🏠</h2>
-      <p>Regístrate para empezar a comprar en la tienda de tu conjunto.</p>
+  <div className="login-wrapper">
+    <div className="login-card">
+      <h2>Crea tu cuenta en <span>ConjuntoClick</span> 🏠</h2>
+      <p className="subtitle-text">Regístrate para empezar a comprar en la tienda de tu conjunto.</p>
 
-      <form onSubmit={handleSubmit} style={{ display: 'inline-block', textAlign: 'left', maxWidth: '300px' }}>
+      <form onSubmit={handleSubmit} className="login-form">
         
-        <div style={{ marginBottom: '10px' }}>
+        <div className="form-group">
           <label>Nombre Completo:</label>
-          <input type="text" name="nombre" value={formData.nombre} onChange={handleChange} required style={{ width: '100%' }} />
+          <input 
+            type="text" 
+            name="nombre" 
+            value={formData.nombre} 
+            onChange={handleChange} 
+            className="form-input" 
+            placeholder="Juan Pérez"
+            required 
+          />
         </div>
 
-        <div style={{ marginBottom: '10px' }}>
+        <div className="form-group">
           <label>Correo Electrónico (Email):</label>
-          <input type="email" name="email" value={formData.email} onChange={handleChange} required style={{ width: '100%' }} />
+          <input 
+            type="email" 
+            name="email" 
+            value={formData.email} 
+            onChange={handleChange} 
+            className="form-input" 
+            placeholder="ejemplo@correo.com"
+            required 
+          />
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
-          <div>
+        <div className="form-row-grid">
+          <div className="form-group">
             <label>Torre:</label>
-            <input type="text" name="torre" value={formData.torre} onChange={handleChange} required style={{ width: '100%' }} />
+            <input 
+              type="text" 
+              name="torre" 
+              value={formData.torre} 
+              onChange={handleChange} 
+              className="form-input" 
+              placeholder="A"
+              required 
+            />
           </div>
-          <div>
+          <div className="form-group">
             <label>Apto:</label>
-            <input type="text" name="apartamento" value={formData.apartamento} onChange={handleChange} required style={{ width: '100%' }} />
+            <input 
+              type="text" 
+              name="apartamento" 
+              value={formData.apartamento} 
+              onChange={handleChange} 
+              className="form-input" 
+              placeholder="101"
+              required 
+            />
           </div>
         </div>
 
-        <div style={{ marginBottom: '15px' }}>
-          <label>Contraseña (Password):</label>
-          <input type="password" name="password" value={formData.password} onChange={handleChange} required style={{ width: '100%' }} />
+        {/* 🔒 NUEVO: Campo de Rol Bloqueado como Residente */}
+        <div className="form-group">
+          <label>Rol de Usuario:</label>
+          <input 
+            type="text" 
+            name="rol" 
+            value="Residente 👤" 
+            className="form-input input-readonly"
+            readOnly // 👈 Evita que el usuario borre o cambie el texto
+          />
         </div>
 
-        {mensaje.texto && <p style={{ color: mensaje.color, fontSize: '14px' }}>{mensaje.texto}</p>}
+        <div className="form-group">
+          <label>Contraseña (Password):</label>
+          <input 
+            type="password" 
+            name="password" 
+            value={formData.password} 
+            onChange={handleChange} 
+            className="form-input" 
+            placeholder="••••••••"
+            required 
+          />
+        </div>
 
-        <button type="submit" style={{ width: '100%', padding: '10px', cursor: 'pointer', backgroundColor: '#646cff', color: 'white', border: 'none', borderRadius: '4px' }}>
-          Registrarme
-        </button>
+        {mensaje.texto && (
+          <p 
+            className="feedback-message" 
+            style={{ 
+              color: mensaje.color, 
+              backgroundColor: mensaje.color === 'red' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(40, 167, 69, 0.1)',
+              borderLeftColor: mensaje.color 
+            }}
+          >
+            {mensaje.texto}
+          </p>
+        )}
 
-        <p style={{ fontSize: '14px', marginTop: '15px', textAlign: 'center' }}>
-          ¿Ya tienes cuenta?{' '}
-          <span onClick={() => navigate('/')} style={{ color: '#646cff', cursor: 'pointer', textDecoration: 'underline' }}>
-            Inicia sesión
-          </span>
-        </p>
+        <div className="form-actions">
+          <button type="submit" className="btn-ingresar">
+            Registrarme
+          </button>
+
+          <p className="register-text">
+            ¿Ya tienes cuenta?{' '}
+            <span onClick={() => navigate('/')} className="register-link">
+              Inicia sesión
+            </span>
+          </p>
+        </div>
       </form>
     </div>
-  );
+  </div>
+);
 };
 
 export default Registro;
