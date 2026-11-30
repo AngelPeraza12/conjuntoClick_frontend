@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../App';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 const Login = () => {
   // Estado para capturar email y password
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -19,7 +21,7 @@ const Login = () => {
     
     try {
       // Enviamos el JSON al backend
-      const response = await axios.post('http://localhost:3000/api/usuarios/login', formData);
+      const response = await axios.post(`${API_URL}/api/usuarios/login`, formData);
       
       // Cuando el login es exitoso:
       if (response.data && response.data.usuario) {

@@ -1,9 +1,9 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import Login from './pages/Login';
-import Tienda from './pages/Tienda';
-import Registro from './pages/Registro';
+import Login from './pages/login';
+import Tienda from './pages/tienda';
+import Registro from './pages/registro';
 import PedidosTendero from './pages/pedidosTendero';
 import Perfil from './pages/perfil';
 import BandejaEntrada from './pages/bandejaEntrada';
